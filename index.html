@@ -1,0 +1,61 @@
+<!doctype html>
+<body>
+<header class="site-header">
+<div class="container header-inner">
+<a class="logo" href="index.html">Shoply</a>
+<input id="searchBox" class="search" placeholder="Search products...">
+<nav class="nav">
+<a href="products.html">Products</a>
+<a href="orders.html">Orders</a>
+<a href="contact.html">Contact</a>
+<a href="cart.html">Cart (<span id="cart-count">0</span>)</a>
+</nav>
+</div>
+</header>
+
+
+<main class="container">
+<section class="hero">
+<h1>Welcome to Shoply</h1>
+<p>Your demo e-commerce site — built with plain HTML, CSS & JS.</p>
+<a class="btn" href="products.html">Shop Now</a>
+</section>
+
+
+<section class="featured">
+<h2>Featured Products</h2>
+<div id="featured-grid" class="grid"></div>
+</section>
+</main>
+
+
+<footer class="site-footer container">
+<small>© Shoply Demo</small>
+</footer>
+
+
+<script src="assets/js/store.js"></script>
+<script>
+// render 4 featured
+const featured = PRODUCTS.slice(0,4);
+const fg = document.getElementById('featured-grid');
+featured.forEach(p => {
+const d = document.createElement('div'); d.className='card';
+d.innerHTML = `
+<a href="product.html?id=${p.id}"><img src="${p.img}" alt="${p.name}"></a>
+<h3>${p.name}</h3>
+<div class="price">$${p.price.toFixed(2)}</div>
+<div class="card-actions"><button onclick="addToCart(${p.id})" class="btn">Add to cart</button></div>
+`;
+fg.appendChild(d);
+});
+updateCartCount();
+
+
+// quick search
+document.getElementById('searchBox').addEventListener('keypress', e=>{
+if(e.key==='Enter') location.href = 'products.html?search='+encodeURIComponent(e.target.value);
+});
+</script>
+</body>
+</html>

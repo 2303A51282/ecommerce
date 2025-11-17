@@ -1,0 +1,76 @@
+<!doctype html>
+<body>
+<header class="site-header">
+<div class="container header-inner">
+<a class="logo" href="index.html">Shoply</a>
+<input id="searchBox" class="search" placeholder="Search products...">
+<nav class="nav">
+<a href="index.html">Home</a>
+<a href="cart.html">Cart (<span id="cart-count">0</span>)</a>
+</nav>
+</div>
+</header>
+
+
+<main class="container">
+<h1>Products</h1>
+<div class="filters">
+<select id="categoryFilter"><option value="All">All categories</option></select>
+<select id="sortSelect"><option value="default">Sort</option><option value="price_asc">Price: low → high</option><option value="price_desc">Price: high → low</option></select>
+</div>
+<div id="productsGrid" class="grid"></div>
+</main>
+
+
+<footer class="site-footer container"><small>© Shoply Demo</small></footer>
+<script src="assets/js/store.js"></script>
+<script>
+const urlParams = new URLSearchParams(location.search);
+const q = urlParams.get('search') || '';
+
+
+// categories
+const catSelect = document.getElementById('categoryFilter');
+const cats = ['All', ...new Set(PRODUCTS.map(p=>p.category))];
+cats.forEach(c=>catSelect.appendChild(Object.assign(document.createElement('option'),{value:c,text:c})));
+
+
+function render(products){
+const grid = document.getElementById('productsGrid'); grid.innerHTML='';
+products.forEach(p => {
+const el = document.createElement('div'); el.className='card';
+el.innerHTML = `
+<a href="product.html?id=${p.id}"><img src="${p.img}" alt="${p.name}"></a>
+<h3>${p.name}</h3>
+<div class="price">$${p.price.toFixed(2)}</div>
+<div class="card-actions"><button onclick="addToCart(${p.id})" class="btn">Add to cart</button></div>
+`;
+grid.appendChild(el);
+});
+}
+
+
+function applyFilters(){
+let filtered = PRODUCTS.slice();
+const cat = catSelect.value;
+const sort = document.getElementById('sortSelect').value;
+const search = document.getElementById('searchBox').value || q;
+if(cat && cat!=='All') filtered = filtered.filter(p=>p.category===cat);
+if(search) filtered = filtered.filter(p=>p.name.toLowerCase().includes(search.toLowerCase()));
+if(sort==='price_asc') filtered.sort((a,b)=>a.price-b.price);
+if(sort==='price_desc') filtered.sort((a,b)=>b.price-a.price);
+render(filtered);
+}
+
+
+document.getElementById('sortSelect').addEventListener('change', applyFilters);
+catSelect.addEventListener('change', applyFilters);
+document.getElementById('searchBox').value = q;
+document.getElementById('searchBox').addEventListener('keypress', e=>{if(e.key==='Enter') applyFilters();});
+
+
+applyFilters();
+updateCartCount();
+</script>
+</body>
+</html>

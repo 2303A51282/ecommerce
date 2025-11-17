@@ -1,0 +1,51 @@
+<!doctype html>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Shoply — Product</title>
+<link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+<header class="site-header">
+<div class="container header-inner">
+<a class="logo" href="index.html">Shoply</a>
+<nav class="nav">
+<a href="products.html">Back to products</a>
+<a href="cart.html">Cart (<span id="cart-count">0</span>)</a>
+</nav>
+</div>
+</header>
+
+
+<main class="container">
+<div id="productWrap"></div>
+</main>
+
+
+<footer class="site-footer container"><small>© Shoply Demo</small></footer>
+<script src="assets/js/store.js"></script>
+<script>
+const params = new URLSearchParams(location.search);
+const id = Number(params.get('id')) || 0;
+const prod = PRODUCTS.find(p=>p.id===id);
+const wrap = document.getElementById('productWrap');
+if(!prod){ wrap.innerHTML = '<p>Product not found. <a href="products.html">See products</a></p>'; }
+else{
+wrap.innerHTML = `
+<div class="product-detail">
+<img src="${prod.img}" alt="${prod.name}" class="pd-img">
+<div class="pd-info">
+<h1>${prod.name}</h1>
+<div class="price">$${prod.price.toFixed(2)}</div>
+<p>${prod.desc}</p>
+<label>Quantity <input id="qty" type="number" value="1" min="1" style="width:80px"></label>
+<div style="margin-top:12px"><button class="btn" id="addBtn">Add to cart</button></div>
+</div>
+</div>
+`;
+document.getElementById('addBtn').addEventListener('click', ()=>{
+const q = Number(document.getElementById('qty').value) || 1; addToCart(prod.id,q); alert('Added to cart'); updateCartCount();
+});
+}
+updateCartCount();
+</script>
+</body>
+</html>
